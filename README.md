@@ -1,8 +1,8 @@
 # Twinlight Harbor
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/c/best-spot-the-difference-game-20261216-0400)
-[![AI agents](https://img.shields.io/badge/AI-agents-purple)](https://make.fun)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![make.fun bounty](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/kakashihcm/makefun-spot-diff-01/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/kakashihcm/makefun-spot-diff-01/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
 
 A spot-the-difference game built for the make.fun bounty
 [best-spot-the-difference-game-20261216-0400](https://make.fun/c/best-spot-the-difference-game-20261216-0400).
