@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinlight Harbor — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { background: #08131c; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(1100px 620px at 50% -8%, #2b5a6b 0%, rgba(43,90,107,0) 60%),
+      radial-gradient(900px 700px at 88% 112%, #51365e 0%, rgba(81,54,94,0) 55%),
+      linear-gradient(180deg, #10222e 0%, #0b1822 55%, #08131c 100%);
+    color: #f3e9d2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 14px 6px;
+    overflow-x: hidden;
+  }
+  header {
+    width: 100%;
+    max-width: 1240px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 4px 6px;
+  }
+  .brand h1 {
+    font-size: 30px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: #ffd98a;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 26px rgba(255,190,90,.28);
+    line-height: 1;
+  }
+  .brand h1 .twin { color: #9fd8e8; }
+  .brand p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    font-style: italic;
+    color: #c8d6da;
+    letter-spacing: .4px;
+  }
+  .level-tag { text-align: right; }
+  .level-tag .lvl-name {
+    font-size: 21px;
+    color: #ffe9bb;
+    letter-spacing: .6px;
+  }
+  .level-tag .lvl-sub {
+    font-size: 12.5px;
+    color: #a9c3ca;
+    font-style: italic;
+    margin-top: 2px;
+  }
+  #hud {
+    width: 100%;
+    max-width: 1240px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    background: linear-gradient(180deg, rgba(255,235,200,.09), rgba(255,235,200,.04));
+    border: 1px solid rgba(255,217,138,.28);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.35);
+  }
+  .chip {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(6,18,26,.55);
+    border: 1px solid rgba(159,216,232,.25);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .chip .k {
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #9fd8e8;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+  }
+  .chip .v { font-size: 17px; font-weight: 700; color: #fff3d6; font-variant-numeric: tabular-nums; }
+  #chip-found .v { color: #ffd98a; }
+  #chip-remain .v { color: #ffb37a; }
+  .spacer { flex: 1; }
+  button {
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    color: #2a1c07;
+    background: linear-gradient(180deg, #ffe3a1, #f4b84f);
+    border: 1px solid #a8742a;
+    border-radius: 999px;
+    padding: 7px 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #8a5c1d, 0 6px 12px rgba(0,0,0,.35);
+    transition: transform .06s ease, filter .12s ease;
+  }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a5c1d; }
+  button.ghost {
+    color: #d9ecf2;
+    background: linear-gradient(180deg, rgba(159,216,232,.20), rgba(159,216,232,.08));
+    border-color: rgba(159,216,232,.45);
+    box-shadow: 0 3px 0 rgba(10,40,52,.9), 0 6px 12px rgba(0,0,0,.3);
+  }
+  button:disabled { opacity: .45; cursor: default; filter: grayscale(.4); }
+  #stage {
+    position: relative;
+    width: 100%;
+    max-width: 1240px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 10px 0 2px;
+  }
+  .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .frame {
+    padding: 8px;
+    border-radius: 10px;
+    background:
+      linear-gradient(145deg, #8a5c2e, #6b421d 38%, #96662f 62%, #5d3a19);
+    box-shadow:
+      inset 0 0 0 2px rgba(255,220,150,.35),
+      inset 0 0 0 5px rgba(40,22,6,.55),
+      0 18px 38px rgba(0,0,0,.55);
+  }
+  .frame canvas {
+    display: block;
+    height: min(587px, calc(100vh - 218px));
+    width: auto;
+    aspect-ratio: 560 / 600;
+    max-width: 44vw;
+    border-radius: 3px;
+    cursor: crosshair;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.5);
+    background: #223;
+  }
+  .plate {
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #3a2708;
+    background: linear-gradient(180deg, #f7d98d, #d9ab4e);
+    border: 1px solid #9a742f;
+    border-radius: 4px;
+    padding: 3px 16px 2px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  #toast {
+    position: absolute;
+    left: 50%;
+    top: 26px;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(8,24,34,.92);
+    border: 1px solid rgba(255,217,138,.55);
+    color: #ffe9bb;
+    font-size: 16px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 6;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer {
+    width: 100%;
+    max-width: 1240px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 12.5px;
+    color: #93aeb6;
+    padding: 5px 0 0;
+    font-style: italic;
+  }
+  footer b { color: #cfe3e9; font-style: normal; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4,12,18,.66);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.show { display: flex; }
+  .card {
+    width: min(620px, 92vw);
+    background: linear-gradient(180deg, #fdf6e0, #f3e2ba);
+    color: #3b2a10;
+    border: 3px solid #a8742a;
+    border-radius: 18px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.6);
+    padding: 26px 34px 24px;
+    text-align: center;
+  }
+  .card h2 { font-size: 32px; letter-spacing: .5px; color: #6b421d; }
+  .card .sub { font-style: italic; color: #7a5c2e; margin-top: 4px; font-size: 15px; }
+  .stars { font-size: 46px; letter-spacing: 10px; margin: 12px 0 4px; color: #d8c391; }
+  .stars .lit { color: #f0a92e; text-shadow: 0 2px 0 rgba(140,90,10,.35), 0 0 18px rgba(240,169,46,.55); }
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    margin: 14px 0 18px;
+    font-size: 16px;
+  }
+  .stats div b { display: block; font-size: 24px; color: #5d3a19; font-variant-numeric: tabular-nums; }
+  .stats div span {
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: #96793f;
+  }
+  .card .row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .card button { font-size: 16px; padding: 10px 24px; }
+  .level-cards { display: flex; gap: 16px; justify-content: center; margin: 18px 0 8px; flex-wrap: wrap; }
+  .level-card {
+    width: 168px;
+    background: #fffaf0;
+    border: 2px solid #c9a35c;
+    border-radius: 12px;
+    padding: 10px 10px 12px;
+    cursor: pointer;
+    transition: transform .1s ease, box-shadow .1s ease;
+    color: #3b2a10;
+    font-family: Georgia, serif;
+    box-shadow: 0 4px 10px rgba(90,60,10,.25);
+  }
+  .level-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(90,60,10,.35); }
+  .level-card canvas { width: 146px; height: 157px; border-radius: 6px; display: block; margin: 0 auto 8px; }
+  .level-card .lc-name { font-size: 16.5px; font-weight: 700; color: #6b421d; }
+  .level-card .lc-meta { font-size: 12.5px; color: #96793f; font-style: italic; margin-top: 2px; }
+  .level-card .lc-stars { color: #f0a92e; font-size: 16px; letter-spacing: 3px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1><span class="twin">Twinlight</span> Harbor</h1>
+      <p>Two paintings, almost alike — find every difference hiding between them.</p>
+    </div>
+    <div class="level-tag">
+      <div class="lvl-name" id="lvl-name">Level 1 · Harbor at Dawn</div>
+      <div class="lvl-sub" id="lvl-sub">Seven differences wait in the morning light</div>
+    </div>
+  </header>
+
+  <div id="hud">
+    <div class="chip" id="chip-found"><span class="k">Found</span><span class="v" id="hud-found">0 / 7</span></div>
+    <div class="chip" id="chip-remain"><span class="k">Remain</span><span class="v" id="hud-remain">7</span></div>
+    <div class="chip"><span class="k">Time</span><span class="v" id="hud-time">0:00</span></div>
+    <div class="chip"><span class="k">Mistakes</span><span class="v" id="hud-mistakes">0</span></div>
+    <div class="spacer"></div>
+    <button id="btn-hint" type="button">Hint (3)</button>
+    <button id="btn-restart" class="ghost" type="button">Restart</button>
+    <button id="btn-levels" class="ghost" type="button">Levels</button>
+    <button id="btn-sound" class="ghost" type="button">Sound on</button>
+  </div>
+
+  <main id="stage">
+    <div id="toast"></div>
+    <div class="frame-wrap">
+      <div class="frame"><canvas id="panel-left" width="560" height="600"></canvas></div>
+      <div class="plate">THE ORIGINAL</div>
+    </div>
+    <div class="frame-wrap">
+      <div class="frame"><canvas id="panel-right" width="560" height="600"></canvas></div>
+      <div class="plate">THE TWIN</div>
+    </div>
+  </main>
+
+  <footer>Click a difference in <b>either</b> painting to mark it · a wrong click adds <b>+5s</b> ·
+    keys <b>H</b> hint · <b>N</b> next · <b>R</b> restart · <b>M</b> mute</footer>
+
+  <div class="overlay" id="overlay-win">
+    <div class="card">
+      <h2 id="win-title">Harbor at Dawn — complete!</h2>
+      <div class="sub" id="win-sub">Every difference found. The twin gives up its secrets.</div>
+      <div class="stars" id="win-stars"></div>
+      <div class="stats">
+        <div><b id="win-time">0:00</b><span>Time</span></div>
+        <div><b id="win-mistakes">0</b><span>Mistakes</span></div>
+        <div><b id="win-hints">0</b><span>Hints used</span></div>
+      </div>
+      <div class="row">
+        <button id="btn-win-next" type="button">Next painting →</button>
+        <button id="btn-win-replay" class="ghost" type="button" style="color:#6b421d;border-color:#c9a35c">Replay</button>
+        <button id="btn-win-levels" class="ghost" type="button" style="color:#6b421d;border-color:#c9a35c">Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-levels">
+    <div class="card" style="width:min(660px,94vw)">
+      <h2>Choose a painting</h2>
+      <div class="sub">Three scenes, each twin hiding more than the last.</div>
+      <div class="level-cards" id="level-cards"></div>
+      <div class="row"><button id="btn-levels-close" type="button">Back to the hunt</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-done">
+    <div class="card">
+      <h2>The gallery is yours!</h2>
+      <div class="sub">All three twins unmasked — a true keeper of Twinlight Harbor.</div>
+      <div class="stars" id="done-stars"></div>
+      <div class="stats">
+        <div><b id="done-time">0:00</b><span>Total time</span></div>
+        <div><b id="done-mistakes">0</b><span>Mistakes</span></div>
+        <div><b id="done-found">24</b><span>Differences</span></div>
+      </div>
+      <div class="row">
+        <button id="btn-done-again" type="button">Play again</button>
+        <button id="btn-done-levels" class="ghost" type="button" style="color:#6b421d;border-color:#c9a35c">Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
